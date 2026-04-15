@@ -125,7 +125,6 @@
             margin-bottom: 20px;
         }
 
-        /* Split Days List */
         .days-grid {
             display: flex;
             flex-direction: column;
@@ -149,7 +148,6 @@
         .day-name { font-weight: 600; }
         .day-status { font-size: 12px; color: var(--text-dim); }
 
-        /* Day Editor */
         .day-editor-list {
             display: flex;
             flex-direction: column;
@@ -169,7 +167,7 @@
             font-size: 14px;
         }
 
-        .btn-small-del { background: none; border: none; color: var(--accent-red); cursor: pointer; }
+        .btn-small-del { background: none; border: none; color: var(--accent-red); cursor: pointer; font-size: 16px; }
 
         .time-options {
             display: grid;
@@ -201,7 +199,6 @@
             cursor: pointer;
         }
 
-        /* Main Timer and List */
         .timer-card {
             background: var(--glass);
             backdrop-filter: blur(20px);
@@ -449,7 +446,7 @@
     </div>
 
     <script>
-        let exercises = JSON.parse(localStorage.getItem('gym_v6')) || [];
+        let exercises = JSON.parse(localStorage.getItem('gym_v7')) || [];
         let favorites = JSON.parse(localStorage.getItem('gym_favs')) || [];
         let restTime = parseInt(localStorage.getItem('gym_rest_time')) || 1;
         let splits = JSON.parse(localStorage.getItem('gym_splits')) || {
@@ -473,7 +470,7 @@
         const splitEditor = document.getElementById('split-editor');
 
         function save() {
-            localStorage.setItem('gym_v6', JSON.stringify(exercises));
+            localStorage.setItem('gym_v7', JSON.stringify(exercises));
             localStorage.setItem('gym_favs', JSON.stringify(favorites));
             localStorage.setItem('gym_rest_time', restTime);
             localStorage.setItem('gym_splits', JSON.stringify(splits));
@@ -526,7 +523,7 @@
         function addExercise(name) {
             const exName = name || exInput.value.trim();
             if (!exName) return;
-            exercises.push({ id: Date.now(), name: exName, sets: [] });
+            exercises.push({ id: Date.now() + Math.floor(Math.random()*1000), name: exName, sets: [] });
             exInput.value = '';
             save();
             render();
@@ -547,9 +544,11 @@
 
         function addSet(exId) {
             const ex = exercises.find(x => x.id === exId);
-            ex.sets.push({ id: Date.now(), completed: false });
-            save();
-            render();
+            if (ex) {
+                ex.sets.push({ id: Date.now(), completed: false });
+                save();
+                render();
+            }
         }
 
         function render() {
@@ -594,7 +593,6 @@
             });
         }
 
-        // SPLIT LOGIC
         function openSplit() {
             splitModal.style.display = 'flex';
             const daysList = document.getElementById('days-list');
@@ -634,7 +632,11 @@
                 exercises = [];
                 emptyMsg.innerHTML = `Сегодня день отдыха! 🛌<br>Восстанавливайся, чемпион!`;
             } else {
-                exercises = dayExs.map(name => ({ id: Date.now() + Math.random(), name: name, sets: [] }));
+                exercises = dayExs.map((name, index) => ({ 
+                    id: Date.now() + index, 
+                    name: name, 
+                    sets: [] 
+                }));
                 emptyMsg.innerHTML = `Список пуст ✨`;
             }
             save();
@@ -691,9 +693,9 @@
                 const exId = parseInt(e.target.dataset.exid);
                 const setId = parseInt(e.target.dataset.setid);
                 const ex = exercises.find(x => x.id === exId);
-                const set = ex.sets.find(s => s.id === setId);
-                if (!set.completed) startRest(exId, setId);
-                else { set.completed = false; save(); render(); }
+                const set = ex ? ex.sets.find(s => s.id === setId) : null;
+                if (set && !set.completed) startRest(exId, setId);
+                else if (set) { set.completed = false; save(); render(); }
             }
         });
 
