@@ -1,0 +1,1 @@
+Hi, I'm a beginner programmer. I want to learn how to code myself soon, but for now I'm writing apps using a neural network. This is my gym app, it's in Russian. You can find the bot at this nickname: @mygyym_bot
