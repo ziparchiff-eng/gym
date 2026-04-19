@@ -754,6 +754,14 @@
         });
 
         render();
+    // Регистрация Service Worker для работы без интернета
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+            .then(reg => console.log('Offline mode active!'))
+            .catch(err => console.log('SW registration failed', err));
+    });
+}
     </script>
 </body>
 </html>
